@@ -1,0 +1,41 @@
+{
+    "description": "HostDoctor health-score model. The score starts at 100; each issue deducts points in its category, and the total deduction per category is capped at the category weight. Customizing a category weight scales its deductions proportionally.",
+    "weights": {
+        "connectivity": 25,
+        "http": 20,
+        "tls": 20,
+        "performance": 15,
+        "security": 10,
+        "ipv6": 5,
+        "redirects": 5
+    },
+    "thresholds": {
+        "healthy": 90,
+        "warning": 75,
+        "degraded": 50,
+        "critical": 0
+    },
+    "deductions": {
+        "DNS_RESOLUTION_FAILED": 25,
+        "CONNECTION_REFUSED": 25,
+        "CONNECTION_TIMEOUT": 25,
+        "HTTP_UNREACHABLE": 20,
+        "HTTP_UNEXPECTED_STATUS": 20,
+        "TLS_UNAVAILABLE": 20,
+        "TLS_INVALID": 20,
+        "TLS_EXPIRED": 20,
+        "TLS_HOSTNAME_MISMATCH": 20,
+        "TLS_EXPIRING_SOON": 5,
+        "HTTP_TOO_SLOW": 10,
+        "SECURITY_HEADER_MISSING": "per-header penalty carried in issue data (CSP/HSTS 3, others 1)",
+        "IPV6_UNAVAILABLE": 2,
+        "REDIRECT_LOOP": 5,
+        "TOO_MANY_REDIRECTS": 5,
+        "REDIRECT_BLOCKED": 5
+    },
+    "unknown_code_fallback": {
+        "critical": 10,
+        "warning": 5,
+        "info": 1
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "description": "Canonical HostDoctor issue codes. Codes are machine-readable, stable across releases and identical in every language implementation.",
+    "issues": [
+        { "code": "DNS_RESOLUTION_FAILED", "severity": "critical", "category": "connectivity", "deduction": 25, "description": "The hostname does not resolve to any A or AAAA record." },
+        { "code": "CONNECTION_TIMEOUT", "severity": "critical", "category": "connectivity", "deduction": 25, "description": "A TCP connection attempt timed out (possibly filtered)." },
+        { "code": "CONNECTION_REFUSED", "severity": "critical", "category": "connectivity", "deduction": 25, "description": "A TCP connection attempt was refused or failed." },
+        { "code": "HTTP_UNREACHABLE", "severity": "critical", "category": "http", "deduction": 20, "description": "No HTTP response could be obtained from the target." },
+        { "code": "HTTP_UNEXPECTED_STATUS", "severity": "warning|critical", "category": "http", "deduction": 20, "description": "The final HTTP status did not match the expectation (default: any status < 400)." },
+        { "code": "HTTP_TOO_SLOW", "severity": "warning", "category": "performance", "deduction": 10, "description": "The response took longer than the configured slow-response threshold." },
+        { "code": "REDIRECT_LOOP", "severity": "critical", "category": "redirects", "deduction": 5, "description": "The redirect chain revisited a URL it had already visited." },
+        { "code": "TOO_MANY_REDIRECTS", "severity": "warning", "category": "redirects", "deduction": 5, "description": "The redirect chain exceeded the configured maximum." },
+        { "code": "REDIRECT_BLOCKED", "severity": "warning", "category": "redirects", "deduction": 5, "description": "A redirect pointed at a destination blocked by safe mode or a non-HTTP scheme and was not followed." },
+        { "code": "TLS_UNAVAILABLE", "severity": "critical", "category": "tls", "deduction": 20, "description": "A TLS session could not be established at all." },
+        { "code": "TLS_INVALID", "severity": "critical", "category": "tls", "deduction": 20, "description": "The certificate chain is untrusted, not yet valid, or unparseable." },
+        { "code": "TLS_EXPIRED", "severity": "critical", "category": "tls", "deduction": 20, "description": "The certificate has expired." },
+        { "code": "TLS_EXPIRING_SOON", "severity": "warning", "category": "tls", "deduction": 5, "description": "The certificate expires within the configured warning window (default 14 days)." },
+        { "code": "TLS_HOSTNAME_MISMATCH", "severity": "critical", "category": "tls", "deduction": 20, "description": "The certificate does not cover the requested hostname." },
+        { "code": "IPV6_UNAVAILABLE", "severity": "info", "category": "ipv6", "deduction": 2, "description": "The hostname has no AAAA record." },
+        { "code": "SECURITY_HEADER_MISSING", "severity": "info|warning", "category": "security", "deduction": "per-header penalty (CSP/HSTS 3, others 1)", "description": "A recommended security response header is absent. Reported per header via data.header." }
+    ]
+}

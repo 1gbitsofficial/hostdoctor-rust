@@ -1,0 +1,195 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+   "$id": "https://github.com/1gbitsofficial/hostdoctor-php/blob/main/spec/report.schema.json",
+    "title": "HostDoctor Report",
+    "description": "Normalized health report emitted by every HostDoctor implementation. All SDKs must produce this exact structure.",
+    "type": "object",
+    "required": ["version", "target", "status", "score", "started_at", "duration_ms", "checks", "issues", "metadata"],
+    "properties": {
+        "version": {
+            "type": "string",
+            "const": "1.0",
+            "description": "Report schema version, independent of the SDK version."
+        },
+        "target": {
+            "type": "object",
+            "required": ["input", "type", "host"],
+            "properties": {
+                "input": { "type": "string", "description": "The target exactly as the caller provided it." },
+                "type": { "type": "string", "enum": ["url", "host_port", "host"] },
+                "host": { "type": "string" },
+                "scheme": { "type": ["string", "null"], "enum": ["http", "https", null] },
+                "port": { "type": ["integer", "null"], "minimum": 1, "maximum": 65535 }
+            }
+        },
+        "status": {
+            "type": "string",
+            "enum": ["healthy", "warning", "degraded", "critical"],
+            "description": "Derived from score: 90-100 healthy, 75-89 warning, 50-74 degraded, 0-49 critical."
+        },
+        "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "started_at": { "type": "string", "format": "date-time", "description": "UTC, ISO 8601." },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "checks": {
+            "type": "object",
+            "description": "Only the checks that actually ran are present.",
+            "properties": {
+                "network": {
+                    "type": "object",
+                    "properties": {
+                        "host": { "type": "string" },
+                        "ipv4": { "type": "array", "items": { "type": "string" } },
+                        "ipv6": { "type": "array", "items": { "type": "string" } },
+                        "ipv4_available": { "type": "boolean" },
+                        "ipv6_available": { "type": "boolean" },
+                        "resolve_time_ms": { "type": ["number", "null"] }
+                    }
+                },
+                "tcp": {
+                    "type": "object",
+                    "properties": {
+                        "host": { "type": "string" },
+                        "ip": { "type": ["string", "null"] },
+                        "ports": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "object",
+                                "properties": {
+                                    "status": { "type": "string", "enum": ["open", "closed", "timeout", "error"] },
+                                    "connect_time_ms": { "type": ["number", "null"] },
+                                    "error": { "type": ["string", "null"] }
+                                }
+                            }
+                        }
+                    }
+                },
+                "tls": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": { "type": "boolean" },
+                        "valid": { "type": "boolean" },
+                        "trusted": { "type": "boolean" },
+                        "hostname_match": { "type": "boolean" },
+                        "protocol": { "type": ["string", "null"] },
+                        "cipher": { "type": ["string", "null"] },
+                        "handshake_time_ms": { "type": ["number", "null"] },
+                        "certificate": {
+                            "type": "object",
+                            "properties": {
+                                "subject": { "type": ["string", "null"] },
+                                "issuer": { "type": ["string", "null"] },
+                                "self_signed": { "type": "boolean" },
+                                "valid_from": { "type": "string" },
+                                "valid_until": { "type": "string" },
+                                "days_remaining": { "type": "integer" },
+                                "san": { "type": "array", "items": { "type": "string" } },
+                                "chain_length": { "type": "integer" }
+                            }
+                        }
+                    }
+                },
+                "http": {
+                    "type": "object",
+                    "properties": {
+                        "reachable": { "type": "boolean" },
+                        "url": { "type": "string" },
+                        "final_url": { "type": "string" },
+                        "status_code": { "type": "integer" },
+                        "status_ok": { "type": "boolean" },
+                        "protocol": { "type": ["string", "null"] },
+                        "ip": { "type": ["string", "null"] },
+                        "response_time_ms": { "type": ["number", "null"] },
+                        "ttfb_ms": { "type": ["number", "null"] },
+                        "connect_time_ms": { "type": ["number", "null"] },
+                        "redirects": {
+                            "type": "object",
+                            "properties": {
+                                "count": { "type": "integer" },
+                                "loop": { "type": "boolean" },
+                                "chain": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "url": { "type": "string" },
+                                            "status": { "type": ["integer", "null"] },
+                                            "response_time_ms": { "type": ["number", "null"] }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "content_type": { "type": ["string", "null"] },
+                        "content_length": { "type": ["integer", "null"] },
+                        "compression": { "type": ["string", "null"] },
+                        "server": { "type": ["string", "null"] },
+                        "body_truncated": { "type": "boolean" },
+                        "timing": {
+                            "type": "object",
+                            "properties": {
+                                "dns_ms": { "type": ["number", "null"] },
+                                "tcp_connect_ms": { "type": ["number", "null"] },
+                                "tls_handshake_ms": { "type": ["number", "null"] },
+                                "ttfb_ms": { "type": ["number", "null"] },
+                                "total_ms": { "type": ["number", "null"] }
+                            }
+                        },
+                        "headers": { "type": "object" },
+                        "tls_verified": { "type": "boolean" }
+                    }
+                },
+                "redirects": { "type": "object" },
+                "security": {
+                    "type": "object",
+                    "properties": {
+                        "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+                        "headers": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "object",
+                                "properties": {
+                                    "present": { "type": ["boolean", "null"] },
+                                    "value": { "type": "string" },
+                                    "note": { "type": "string" }
+                                }
+                            }
+                        }
+                    }
+                },
+                "performance": {
+                    "type": "object",
+                    "properties": {
+                        "dns_ms": { "type": ["number", "null"] },
+                        "tcp_connect_ms": { "type": ["number", "null"] },
+                        "tls_handshake_ms": { "type": ["number", "null"] },
+                        "ttfb_ms": { "type": ["number", "null"] },
+                        "total_ms": { "type": ["number", "null"] }
+                    }
+                }
+            },
+            "additionalProperties": { "type": "object" }
+        },
+        "issues": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["code", "severity", "message"],
+                "properties": {
+                    "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+                    "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+                    "message": { "type": "string" },
+                    "check": { "type": "string" },
+                    "data": { "type": "object" }
+                }
+            }
+        },
+        "metadata": {
+            "type": "object",
+            "properties": {
+                "engine": { "type": "string" },
+                "engine_version": { "type": "string" },
+                "safe_mode": { "type": "boolean" }
+            }
+        }
+    }
+}
